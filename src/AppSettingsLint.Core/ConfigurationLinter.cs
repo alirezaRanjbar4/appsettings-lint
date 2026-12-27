@@ -19,7 +19,7 @@ public static partial class ConfigurationLinter
             filesChecked++;
             try
             {
-                var text = File.ReadAllText(file);
+                var text = File.ReadAllText(file, new UTF8Encoding(true, true));
                 using var document = JsonDocument.Parse(text, new JsonDocumentOptions
                 {
                     AllowTrailingCommas = true,
@@ -48,6 +48,11 @@ public static partial class ConfigurationLinter
                 // JsonException.Message can contain source text, including credentials.
                 diagnostics.Add(new("ASL001", "error", file, null,
                     $"Invalid JSON at line {(exception.LineNumber ?? 0) + 1}, byte {(exception.BytePositionInLine ?? 0) + 1}."));
+            }
+            catch (Exception exception) when (exception is DecoderFallbackException or InvalidOperationException)
+            {
+                // A syntactically valid JSON string can still contain an unpaired surrogate.
+                diagnostics.Add(new("ASL001", "error", file, null, "Invalid text encoding or Unicode escape."));
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {

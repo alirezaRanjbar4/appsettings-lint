@@ -56,7 +56,7 @@ The package is distributed through GitHub Releases. It is **not currently publis
 
 | Code | Severity | Meaning |
 | --- | --- | --- |
-| ASL001 | Error | Invalid JSON or a root that is not an object |
+| ASL001 | Error | Invalid JSON, malformed UTF-8 or Unicode escapes, or a non-object root |
 | ASL002 | Error | Duplicate case-insensitive, flattened key within one file |
 | ASL003 | Error | File cannot be read |
 | ASL004 | Error | Required leaf key is missing after layering |

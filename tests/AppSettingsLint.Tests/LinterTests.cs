@@ -30,6 +30,41 @@ public sealed class LinterTests : IDisposable
         Assert.Equal(key, diagnostic.Key, ignoreCase: true);
     }
 
+    [Theory]
+    [InlineData("""{"Token":"private-value","bad":"\uD800"}""")]
+    [InlineData("""{"Token":"private-value","\uDC00":"ignored"}""")]
+    public void InvalidUnicodeDoesNotLeakValuesOrPartiallyApplyAnOverlay(string invalid)
+    {
+        var original = Write("""{"Token":"CHANGE_ME"}""");
+        var overlay = Write(invalid);
+        var report = ConfigurationLinter.Lint([original, overlay]);
+
+        Assert.Equal(1, report.KeysChecked);
+        Assert.Contains(report.Diagnostics, d => d.Code == "ASL001" && d.File == overlay);
+        Assert.Contains(report.Diagnostics, d => d.Code == "ASL006" && d.File == original);
+        Assert.DoesNotContain("private-value", JsonSerializer.Serialize(report));
+    }
+
+    [Fact]
+    public void InvalidUtf8BytesAreRejectedInsteadOfBecomingReplacementCharacters()
+    {
+        var path = Write("");
+        File.WriteAllBytes(path, [.. "{\"key\":\""u8, 0xff, .. "\"}"u8]);
+        var report = ConfigurationLinter.Lint([path]);
+        Assert.Equal("ASL001", Assert.Single(report.Diagnostics).Code);
+        Assert.Equal(0, report.KeysChecked);
+    }
+
+    [Fact]
+    public void TextOutputEscapesControlCharactersInSettingNames()
+    {
+        var path = Write("""{"part\nfake\u001B[31m":"CHANGE_ME"}""");
+        using var output = new StringWriter();
+        Assert.Equal(0, CliApplication.Run([path], output, TextWriter.Null));
+        Assert.Contains(@"part\u000Afake\u001B[31m", output.ToString());
+        Assert.DoesNotContain('\u001b', output.ToString());
+    }
+
     [Fact]
     public void AcceptsCommentsTrailingCommasAndArrays()
     {
