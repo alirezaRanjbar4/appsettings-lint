@@ -69,12 +69,25 @@ public static class CliApplication
             {
                 var position = diagnostic.Location is { } location ? $"({location.Line},{location.Column})" : "";
                 var original = diagnostic.OriginalLocation is { } first ? $" Original occurrence: ({first.Line},{first.Column})." : "";
-                output.WriteLine($"{diagnostic.File}{position}: {diagnostic.Severity} {diagnostic.Code}" +
-                    (diagnostic.Key is null ? "" : $" [{diagnostic.Key}]") + $" {diagnostic.Message}{original}");
+                output.WriteLine($"{Display(diagnostic.File)}{position}: {diagnostic.Severity} {diagnostic.Code}" +
+                    (diagnostic.Key is null ? "" : $" [{Display(diagnostic.Key)}]") + $" {diagnostic.Message}{original}");
             }
             output.WriteLine($"Checked {report.FilesChecked} file(s), {report.KeysChecked} effective key(s): {report.Errors} error(s), {report.Warnings} warning(s).");
         }
         return report.Errors > 0 || (strict && report.Warnings > 0) ? 1 : 0;
+    }
+
+    private static string Display(string text)
+    {
+        var result = new System.Text.StringBuilder(text.Length);
+        foreach (var ch in text)
+        {
+            if (char.IsControl(ch) || ch is '\u2028' or '\u2029')
+                result.Append($"\\u{(int)ch:X4}");
+            else
+                result.Append(ch);
+        }
+        return result.ToString();
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new()

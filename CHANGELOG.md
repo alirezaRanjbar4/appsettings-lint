@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Reject malformed UTF-8 and unpaired escapes without applying partial settings. Escape control characters in text diagnostics while keeping JSON keys intact.
+
 ## 0.2.1 — 2026-11-22
 
 - Bundled architecture/troubleshooting guides, contribution instructions, roadmap, changelog and license in the tool package, with local Markdown links available together.

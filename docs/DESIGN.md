@@ -13,6 +13,8 @@ For each file, in command-line order:
 3. Build a per-file, case-insensitive dictionary of flattened settings. Keep the value, source file, and source location internally.
 4. Copy those settings into the effective dictionary, replacing matching keys from earlier files.
 
+Malformed UTF-8 and unpaired surrogate escapes in JSON names or values produce a value-free ASL001 error. An invalid overlay contributes no settings. Text output escapes control characters and Unicode line separators in paths and keys so one finding stays on one line. JSON preserves the original strings through normal JSON escaping.
+
 Invalid or unreadable files produce ASL001/ASL003 and contribute no settings. Other files are still checked. After layering, check distinct required keys and scan effective values for placeholders. Errors discovered within an earlier file remain errors even when a later file overrides the key.
 
 ## Key identity and overlay provenance
